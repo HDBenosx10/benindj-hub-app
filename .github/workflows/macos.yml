@@ -48,7 +48,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release view "v$HUB_RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --json tagName
       - run: npm ci
-      - run: npm test
+      - name: Testar motor sem disputar CPU na inicialização do highlighter
+        run: node --test --test-concurrency=1 tests/*.test.cjs
       - name: Montar DMG e ZIP nativos
         run: npm run build
       - name: Conferir isolamento do pacote Aluno
