@@ -91,8 +91,9 @@ async function obterRuntime(destino) {
     },
   );
 }
-exports.preparar = async (perfil = "aluno", professorRoot) => {
-  const base = path.join(raiz, ".build", "payload");
+exports.preparar = async (perfil = "aluno", professorRoot, desenvolvimento = false) => {
+  if (!["aluno", "professor"].includes(perfil)) throw Error("Edição inválida.");
+  const base = path.join(raiz, ".build", desenvolvimento ? "dev-" + perfil : "payload");
   const backend = path.join(base, "backend");
   // O diretório removido é fixo e pertence exclusivamente à montagem do app.
   if (!base.startsWith(raiz + path.sep)) {

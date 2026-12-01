@@ -8,7 +8,7 @@ Na aula com ambiente, o mapa mostra o código e os recursos declarados. A latera
 
 O professor encontra o exemplo integrado no início: Abrir exemplo SQL + mock de API. Ajuste o contexto e os critérios, confira o gabarito e libere somente a aula escolhida. Não é incluído automaticamente na edição Aluno.
 
-Na prática, Editor, Execução e console e Verificação compartilham a mesma região. O painel de recursos pode ser fechado sem perder a edição.
+Na prática, a IDE permanece visível. As abas abaixo dela alternam entre Entradas e console e Verificação. As entradas ficam à esquerda do console, e Executar usa os valores visíveis. Chamadas manuais ficam em Escrever um teste em JavaScript, recolhido por padrão. O painel de recursos pode ser fechado sem perder a edição.
 
 ## Abertura
 

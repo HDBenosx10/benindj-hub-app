@@ -1,4 +1,21 @@
 import { parse } from "acorn";
+export function argumentoEntrada(valor, tipo) {
+  if (tipo === "string" || tipo === "texto") return JSON.stringify(valor);
+  if (!valor.trim())
+    throw Error(
+      "Informe um valor. Para representar ausência, escreva null ou undefined.",
+    );
+  try {
+    const expressao = arvore("(" + valor + "\n)").body;
+    if (expressao.length !== 1 || expressao[0].type !== "ExpressionStatement")
+      throw Error();
+  } catch {
+    throw Error(
+      'Use um valor JavaScript válido: 12, "texto", true, null, [1, 2] ou um objeto.',
+    );
+  }
+  return "(" + valor + "\n)";
+}
 function arvore(codigo) {
   return parse(codigo, {
     ecmaVersion: "latest",

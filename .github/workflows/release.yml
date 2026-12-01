@@ -7,7 +7,7 @@ on:
       versao:
         description: 'Versão nova (ex.: 0.7.0 ou 0.8.0-beta.1)'
         required: true
-        default: '0.16.0'
+        default: '0.17.0'
         type: string
       publicar:
         description: 'Publicar imediatamente? Desmarcado cria rascunho.'
@@ -75,17 +75,6 @@ jobs:
         run: node scripts/assinar-update.cjs
         env:
           HUB_UPDATE_PRIVATE_KEY: ${{ secrets.HUB_UPDATE_PRIVATE_KEY }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: benindj-hub-aluno-${{ inputs.versao || github.ref_name }}
-          path: |
-            dist/*.exe
-            dist/SHA256SUMS.txt
-            dist/BUILD-INFO.json
-            dist/*.yml
-            dist/*.blockmap
-            dist/update-manifest-*
-          if-no-files-found: error
       - name: Criar release com a versão escolhida
         run: node scripts/publish-release.cjs
         working-directory: .

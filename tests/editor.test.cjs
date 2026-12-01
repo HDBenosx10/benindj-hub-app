@@ -1,6 +1,17 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
+test("Entradas da execução preservam texto sem aspas e validam expressões sem executá-las", async () => {
+  const { argumentoEntrada } = await import("../editor/chamadas.js");
+  assert.equal(argumentoEntrada('  Olá "mundo"  ', "string"), '"  Olá \\"mundo\\"  "');
+  assert.equal(argumentoEntrada("", "string"), '""');
+  assert.equal(argumentoEntrada("[1, 2]", "array"), "([1, 2]\n)");
+  assert.equal(argumentoEntrada("undefined", "qualquer valor"), "(undefined\n)");
+  assert.throws(() => argumentoEntrada(" ", "number"), /Informe um valor/);
+  assert.throws(() => argumentoEntrada("1); console.log('surpresa'); (2", "number"), /válido/);
+  assert.throws(() => argumentoEntrada("[1,", "array"), /válido/);
+});
+
 test("Dracula Pro utiliza o tema original e os escopos TextMate de JavaScript", async () => {
   const { tokens, temaOriginal, colorirJS } = await import("../editor/sintaxe.js");
   assert.equal(temaOriginal.name, "Dracula Pro");

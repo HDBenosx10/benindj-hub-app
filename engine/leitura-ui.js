@@ -266,7 +266,6 @@ function renderizarBriefing(exercicio) {
           $("rascunho").dispatchEvent(new Event("input"));
           $("meus-experimentos").open = true;
           focarPratica("execucao");
-          window.HubConforto?.sincronizarEntradas();
           $("rascunho").focus();
           aviso(
             "Entrada copiada para o rascunho. Execute sua tentativa para investigar o resultado.",
@@ -334,7 +333,6 @@ function renderizarBriefing(exercicio) {
           ");"
         : (exercicio.experimento ?? "");
     $("rascunho").value = respostas.experimentos[chave];
-    $("modo-experimento").value = "desafio";
     $("meus-experimentos").hidden = exercicio.tipoExecucao === "script";
     $("console-livre").textContent =
       "Execute sua tentativa e compare com a saída esperada. Verificar confere os critérios separadamente.";

@@ -236,8 +236,8 @@
               class="abas"
               aria-label="Painéis da prática"
             >
-              <button data-foco="codigo" aria-selected="true">Editor</button>
-              <button data-foco="execucao">Execução e console</button>
+
+              <button data-foco="execucao" aria-selected="true">Entradas e console</button>
               <button data-foco="testes">Verificação</button>
             </nav>
             <div class="bancada">
@@ -415,7 +415,7 @@
                           placeholder="console.log(minhaFuncao(10));"
                         ></textarea>
                         <small
-                          >Usa o mesmo rascunho de Meus experimentos. Depurar
+                          >Usa o código de teste em JavaScript da atividade. Depurar
                           não aprova o desafio.</small
                         >
                       </details>
@@ -495,29 +495,17 @@ Continue até o servidor iniciar. Depois envie uma requisição para alcançar o
                   </aside>
                 </div>
                 <section id="exploracao" class="exploracao">
-                  <details id="meus-experimentos" open>
-                    <summary>
-                      Meus experimentos <span>Chamadas e rascunho livre</span>
-                    </summary>
+                  <div class="entradas-execucao">
                     <div id="entradas-parametros"></div>
-                    <label for="modo-experimento">Executar</label
-                    ><select id="modo-experimento">
-                      <option value="desafio">
-                        Meu código + minhas chamadas
-                      </option>
-                      <option value="livre">
-                        Somente o rascunho abaixo
-                      </option></select
-                    ><label for="rascunho">Chamadas, dados e hipóteses</label
-                    ><textarea
-                      id="rascunho"
-                      class="small-code"
-                      spellcheck="false"
-                    ></textarea>
-                    <p id="dica-experimento">
-                      Experimente outra entrada antes de verificar.
-                    </p>
-                  </details>
+                    <details id="meus-experimentos">
+                      <summary>Escrever um teste em JavaScript</summary>
+                      <p>Este código será executado depois da sua solução. Use-o para fazer chamadas próprias ou investigar vários casos.</p>
+                      <label for="rascunho">Código de teste</label>
+                      <textarea id="rascunho" class="small-code" spellcheck="false" aria-describedby="dica-experimento"></textarea>
+                      <p id="dica-experimento">Exemplo: console.log(minhaFuncao(10));</p>
+                    </details>
+                  </div>
+                  <div class="console-execucao">
                   <div class="output-heading">
                     <strong>Console</strong
                     ><span class="pill">Execução livre</span
@@ -527,6 +515,7 @@ Continue até o servidor iniciar. Depois envie uma requisição para alcançar o
                   </div>
                   <pre id="console-livre" class="console" role="status">
 Execute seu código para ver a saída.</pre>
+                  </div>
                 </section>
                 <details id="verificacoes" class="verification-panel">
                   <summary>

@@ -30,6 +30,7 @@ const assert = require("node:assert/strict");
     "autoria.cjs",
     "revisao.cjs",
     "revisao-ui.js",
+    "texto-autoria.js",
     "revisao.css",
     "coruja.cjs",
     "estudio.js",

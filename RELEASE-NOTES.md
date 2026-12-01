@@ -1,4 +1,20 @@
-# BeninDJ Hub 0.16.0 — conforto para estudar e revisão integrada do professor
+# BeninDJ Hub 0.17.0 — prática simplificada e textos formatados
+
+- IDE sempre visível, com um painel inferior que alterna entre execução e verificação. Entradas à esquerda e console à direita.
+- Executar usa os valores visíveis dos parâmetros; entradas de texto dispensam aspas. Chamadas próprias em JavaScript ficam em uma opção avançada recolhida.
+- Valores de entrada são preservados entre questões. O debugger usa as mesmas entradas da execução.
+- Navegação secundária agrupada em Mais opções, sem o dropdown de modos de execução e sem seletores duplicados de atividades.
+- Correções de altura que escondiam botões da IDE e correção de Pedir ajuda em aulas de projeto.
+- Enunciados e descrições aceitam código entre crases, negrito, itálico e referências visuais a botões com `[[Executar]]`. Código inline usa Fira Code e o mesmo destaque Dracula Pro da IDE.
+- Professor com atalhos de formatação e prévia nos campos descritivos.
+- Montagens locais separadas permitem executar Aluno e Professor simultaneamente.
+- Esteiras publicam os pacotes diretamente nas releases, sem acumular cópias no armazenamento de artefatos do Actions.
+
+Atualizar preserva códigos, aulas, progresso e experimentos locais. Para ver a formatação nos textos, o Aluno também precisa estar na 0.17.0 ou superior. Esta publicação não libera novas aulas às turmas.
+
+Windows: instalador e portable, com manifestos assinados para o updater. macOS: DMG e ZIP para Apple Silicon e Intel; atualização manual no Mac.
+
+## Histórico: 0.16.0
 
 - Professor: questões e projetos abrem em Praticar com o gabarito editável na IDE, junto do enunciado, console, testes e debugger. Experimentos ficam privados e podem ser restaurados pelo histórico.
 - Fila de revisão das 410 atividades com filtros, estudo relacionado, edição de enunciados e contratos, anotações e pareceres privados. Mudanças no conteúdo sinalizam revisões desatualizadas.

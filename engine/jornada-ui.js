@@ -3,18 +3,30 @@ let dadosJornada,
   bibliotecaCompleta = [],
   recursoSelecionado = null;
 function focarPratica(foco) {
+  if (foco === "codigo") foco = "execucao";
   document.body.dataset.foco = foco;
   document
-    .querySelectorAll("[data-foco]")
+    .querySelectorAll("#workspace-tabs [data-foco]")
     .forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.foco === foco)),
     );
   if (foco === "testes") $("verificacoes").open = true;
-  if (foco === "execucao" && aula?.modo === "funcoes")
-    $("meus-experimentos").open = true;
 }
+
+// As abas pertencem aos resultados, abaixo da IDE, e nunca ocultam o editor.
+const painelResultados = document.createElement("section");
+painelResultados.className = "painel-resultados";
+$("exploracao").before(painelResultados);
+for (const id of [
+  "workspace-tabs",
+  "exploracao",
+  "verificacoes",
+  "terminal",
+  "observatorio",
+])
+  painelResultados.append($(id));
 document
-  .querySelectorAll("[data-foco]")
+  .querySelectorAll("#workspace-tabs [data-foco]")
   .forEach((b) => (b.onclick = () => focarPratica(b.dataset.foco)));
 focarPratica("codigo");
 
@@ -28,7 +40,12 @@ function barraProgresso(parent, valor, texto) {
 }
 function renderizarProgressoCartao(parent, item) {
   if (item.disponivel === false) {
-    elemento(parent, "span", "Aguardando liberação do professor", "lesson-progress");
+    elemento(
+      parent,
+      "span",
+      "Aguardando liberação do professor",
+      "lesson-progress",
+    );
     return;
   }
   const p = item.progresso ?? { concluidos: 0, total: 0, percentual: 0 };
@@ -40,9 +57,23 @@ function renderizarProgressoCartao(parent, item) {
   const progress = elemento(raiz, "progress");
   progress.max = 100;
   progress.value = p.percentual;
-  progress.setAttribute("aria-label", `Progresso da aula ${item.numero}: ${p.concluidos} de ${p.total} desafios validados`);
-  elemento(raiz, "span", `${p.concluidos} de ${p.total} desafios validados`, "secondary");
-  if (p.revalidar) elemento(raiz, "span", `${p.revalidar} ${p.revalidar === 1 ? "desafio precisa" : "desafios precisam"} de nova verificação`, "progress-review");
+  progress.setAttribute(
+    "aria-label",
+    `Progresso da aula ${item.numero}: ${p.concluidos} de ${p.total} desafios validados`,
+  );
+  elemento(
+    raiz,
+    "span",
+    `${p.concluidos} de ${p.total} desafios validados`,
+    "secondary",
+  );
+  if (p.revalidar)
+    elemento(
+      raiz,
+      "span",
+      `${p.revalidar} ${p.revalidar === 1 ? "desafio precisa" : "desafios precisam"} de nova verificação`,
+      "progress-review",
+    );
 }
 function renderizarJornada() {
   renderizarPercursos();
@@ -137,12 +168,20 @@ function renderizarProgressoAula() {
       p.percentual,
       `${p.completa ? "✓ Aula concluída" : "Seu progresso"} · ${p.concluidos}/${p.total} desafios validados`,
     );
-  if (p?.revalidar) elemento(raiz, "p", `${p.revalidar} desafio(s) com código ou critérios alterados. Verifique novamente; seu código foi mantido.`, "progress-review");
+  if (p?.revalidar)
+    elemento(
+      raiz,
+      "p",
+      `${p.revalidar} desafio(s) com código ou critérios alterados. Verifique novamente; seu código foi mantido.`,
+      "progress-review",
+    );
 }
 function celebrarProgresso(antes, depois) {
   if (!depois || depois.concluidos <= (antes?.concluidos ?? 0)) return;
   if (!depois.completa) {
-    aviso(`Questão concluída! ${depois.concluidos} de ${depois.total} desafios validados. Seu progresso está salvo.`);
+    aviso(
+      `Questão concluída! ${depois.concluidos} de ${depois.total} desafios validados. Seu progresso está salvo.`,
+    );
     window.HubConforto?.mostrarConquista();
     return;
   }
@@ -247,7 +286,9 @@ function renderizarMapaRecursos() {
         : r.tipo === "mock-http"
           ? "Mock de API"
           : "Documentos JSON";
-    const botaoRecurso = botao(nav, `${icone} ${r.nome ?? r.id}`, () => abrirRecursoLateral(r.id));
+    const botaoRecurso = botao(nav, `${icone} ${r.nome ?? r.id}`, () =>
+      abrirRecursoLateral(r.id),
+    );
     botaoRecurso.dataset.tipo = r.tipo;
     const b = botao(
       dependencias,
@@ -271,7 +312,9 @@ function renderizarMapaRecursos() {
   }
   if (aula.ambiente.permitirCriacao)
     botao(nav, "＋ Criar recurso", () => abrirEdicaoRecurso());
-  nav.querySelectorAll("button").forEach(b => { b.title = b.textContent.trim(); });
+  nav.querySelectorAll("button").forEach((b) => {
+    b.title = b.textContent.trim();
+  });
 }
 async function abrirRecursoLateral(id) {
   recursoSelecionado = id;

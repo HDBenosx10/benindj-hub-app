@@ -4,7 +4,7 @@ on:
     inputs:
       versao:
         description: Versão de uma release já publicada (sem v)
-        default: '0.16.0'
+        default: '0.17.0'
         required: true
         type: string
 permissions:
@@ -17,6 +17,8 @@ env:
   HUB_PROFILE: aluno
 jobs:
   build:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: benindj-hub-app
+          ref: v${{ inputs.versao }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -56,15 +59,10 @@ jobs:
         run: node scripts/macos-release.cjs
         env:
           HUB_UPDATE_PRIVATE_KEY: ${{ secrets.HUB_UPDATE_PRIVATE_KEY }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: macos-${{ matrix.arch }}
-          path: |
-            benindj-hub-app/dist/*-macOS-*.dmg
-            benindj-hub-app/dist/*-macOS-*.zip
-            benindj-hub-app/dist/*-macOS-*.json
-            benindj-hub-app/dist/*-macOS-*.sig
-          if-no-files-found: error
+      - name: Publicar pacotes diretamente na release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$HUB_RELEASE_VERSION" dist/*-macOS-${{ matrix.arch }}.dmg dist/*-macOS-${{ matrix.arch }}.zip dist/*-macOS-${{ matrix.arch }}.json dist/*-macOS-${{ matrix.arch }}.sig --repo "$GITHUB_REPOSITORY" --clobber
   publish:
     needs: build
     runs-on: ubuntu-latest
@@ -74,12 +72,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: macos-*
-          path: pacotes
-          merge-multiple: true
-      - name: Acrescentar pacotes à release existente
+          ref: v${{ inputs.versao }}
+      - name: Publicar instruções após conferir as duas arquiteturas
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "v$HUB_RELEASE_VERSION" pacotes/* docs/MACOS.md --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "v$HUB_RELEASE_VERSION" docs/MACOS.md --repo "$GITHUB_REPOSITORY" --clobber

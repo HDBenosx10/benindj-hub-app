@@ -4,8 +4,27 @@
   --tamanho-leitura: 16px;
   --largura-leitura: 36%;
 }
-#central-avisos { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: flex; flex-direction: column; gap: 10px; width: min(650px, calc(100vw - 36px)); max-height: 65dvh; overflow: auto; }
-#central-avisos .revisao-acervo, #central-avisos #mensagem { position: static; inset: auto; max-width: none; width: 100%; margin: 0; flex: 0 0 auto; }
+#central-avisos {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(650px, calc(100vw - 36px));
+  max-height: 65dvh;
+  overflow: auto;
+}
+#central-avisos .revisao-acervo,
+#central-avisos #mensagem {
+  position: static;
+  inset: auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  flex: 0 0 auto;
+}
 .top-actions {
   gap: 8px;
   flex-wrap: wrap;
@@ -646,4 +665,176 @@ body.resource-drawer-open[data-rota="aula"][data-aba="praticar"]
     max-height: 55dvh;
     flex: 0 0 250px;
   }
+}
+
+/* Uma IDE fixa e um painel inferior com apenas execução ou verificação. */
+body[data-rota="aula"][data-aba="praticar"] .practice-head {
+  display: none;
+}
+body[data-rota="aula"][data-aba="praticar"] .bancada {
+  height: calc(100dvh - 192px);
+}
+body[data-rota="aula"][data-aba="praticar"] .bancada-codigo {
+  grid-template-rows: auto minmax(160px, 1fr) minmax(
+      200px,
+      var(--altura-resultados, 42%)
+    );
+}
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados {
+  grid-row: 3;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+body[data-rota="aula"][data-aba="praticar"] #workspace-tabs {
+  padding: 0 12px;
+  flex: 0 0 auto;
+}
+body[data-rota="aula"][data-aba="praticar"] #workspace-tabs button {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados > :not(nav) {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 10px;
+  resize: none;
+}
+body[data-rota="aula"][data-aba="praticar"] #exploracao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 14px;
+  overflow: hidden;
+}
+body[data-rota="aula"][data-aba="praticar"][data-foco="testes"] #exploracao {
+  display: none;
+}
+body[data-rota="aula"][data-aba="praticar"] .entradas-execucao {
+  overflow: auto;
+  min-width: 0;
+  padding-right: 5px;
+}
+body[data-rota="aula"][data-aba="praticar"] .console-execucao {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+body[data-rota="aula"][data-aba="praticar"] .console-execucao .output-heading {
+  margin: 0 0 6px;
+  flex: 0 0 auto;
+}
+body[data-rota="aula"][data-aba="praticar"] #console-livre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+body[data-rota="aula"][data-aba="praticar"] #meus-experimentos {
+  border: 0;
+  margin: 10px 0 0;
+  padding: 0;
+}
+#meus-experimentos > summary {
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--muted);
+}
+body[data-rota="aula"][data-aba="praticar"] #entradas-parametros {
+  margin: 0;
+}
+body[data-rota="aula"][data-aba="praticar"] .entrada-parametro {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 8px 0;
+  align-items: center;
+}
+body[data-rota="aula"][data-aba="praticar"] .entrada-parametro input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+}
+body[data-rota="aula"][data-aba="praticar"] .entrada-parametro small {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+body[data-rota="aula"][data-aba="praticar"] .orientacao-entrada {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+body[data-rota="aula"][data-aba="praticar"] .descricao-desafio > summary {
+  display: none;
+}
+body[data-rota="aula"][data-aba="praticar"] #verificacoes > summary {
+  display: none;
+}
+.opcoes-atividade {
+  margin-left: auto;
+}
+@media (max-width: 820px), (max-height: 600px) {
+  body[data-rota="aula"][data-aba="praticar"] .painel-resultados {
+    height: 280px;
+    flex: 0 0 280px;
+  }
+  body[data-rota="aula"][data-aba="praticar"] .painel-resultados #exploracao {
+    height: auto;
+    max-height: none;
+  }
+}
+@media (max-width: 600px) {
+  body[data-rota="aula"][data-aba="praticar"] #exploracao {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+  body[data-rota="aula"][data-aba="praticar"] .console-execucao {
+    min-height: 150px;
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+body[data-rota="aula"][data-aba="praticar"] #editor {
+  height: auto;
+  min-height: 0;
+}
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados #exploracao,
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados #verificacoes,
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados #terminal,
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados #observatorio {
+  flex: 1 1 0%;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+body[data-rota="aula"][data-aba="praticar"] .referencia-professor-editor {
+  display: none;
+}
+
+body[data-rota="aula"][data-aba="praticar"]
+  #entradas-parametros
+  .entrada-parametro
+  small {
+  margin: 0;
+}
+.entradas-execucao:has(#meus-experimentos[open]) #entradas-parametros {
+  display: none;
+}
+
+body[data-rota="aula"][data-aba="praticar"] .painel-resultados #exploracao {
+  resize: none;
 }

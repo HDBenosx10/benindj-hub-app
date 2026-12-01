@@ -15,7 +15,8 @@ import { cores, tokens, classeToken, linguagemJavaScript } from "./sintaxe.js";
 import { formatarTexto, podeFormatar } from "./formatacao.js";
 import { extensoesDebug, definirDebug, linhasBreakpoints } from "./debug.js";
 export { colorirJS } from "./sintaxe.js";
-export { chamadasDeTeste, argumentosChamada } from "./chamadas.js";
+export { formatarAula } from "./texto-aula.js";
+export { chamadasDeTeste, argumentosChamada, argumentoEntrada } from "./chamadas.js";
 
 const tema = EditorView.theme(
   {

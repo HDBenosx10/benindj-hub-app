@@ -402,6 +402,7 @@ async function iniciar() {
         ...(professor
           ? {
               "/estudio.js": "estudio.js",
+              "/texto-autoria.js": "texto-autoria.js",
               "/revisao-ui.js": "revisao-ui.js",
               "/revisao.css": "revisao.css",
               "/estudio-recursos.js": "estudio-recursos.js",
@@ -424,7 +425,7 @@ async function iniciar() {
           .replace(
             "__ESTUDIO__",
             professor
-              ? '<link rel="stylesheet" href="/revisao.css"><script src="/estudio.js" defer></script><script src="/estudio-recursos.js" defer></script><script src="/revisao-ui.js" defer></script>'
+              ? '<link rel="stylesheet" href="/revisao.css"><script src="/texto-autoria.js" defer></script><script src="/estudio.js" defer></script><script src="/estudio-recursos.js" defer></script><script src="/revisao-ui.js" defer></script>'
               : "",
           );
         res.writeHead(200, {

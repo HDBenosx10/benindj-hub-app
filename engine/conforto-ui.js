@@ -221,7 +221,10 @@ window.HubConforto = (() => {
     if (!aula || !$("navegacao-questoes")) return;
     const raiz = $("navegacao-questoes");
     raiz.replaceChildren();
-    const atividades = aula.modo === "funcoes" ? aula.exercicios ?? [] : aula.missoes ?? [],
+    const atividades =
+        aula.modo === "funcoes"
+          ? (aula.exercicios ?? [])
+          : (aula.missoes ?? []),
       indice = aula.modo === "funcoes" ? exercicioAtual : missaoAtual;
     const atividade = atividades[indice];
     if (!atividade) return;
@@ -257,6 +260,21 @@ window.HubConforto = (() => {
         () => window.HubRevisao.abrir(aula.id, atividade.id, "parecer"),
         "text-button",
       );
+    const secundarios = [...raiz.querySelectorAll(".text-button")].filter(
+      (b) => b.textContent !== "Parecer e edição",
+    );
+    const menu = elemento(
+      raiz,
+      "details",
+      undefined,
+      "file-menu opcoes-atividade",
+    );
+    elemento(menu, "summary", "Mais opções");
+    const opcoes = elemento(menu, "div");
+    secundarios.forEach((b) => opcoes.append(b));
+    menu.addEventListener("click", (evento) => {
+      if (evento.target.closest("button")) menu.open = false;
+    });
     const p = biblioteca.find((a) => a.id === aula.id)?.progresso;
     elemento(
       raiz,
@@ -278,7 +296,10 @@ window.HubConforto = (() => {
       "✓ Aprovada · ◐ Tentativa em andamento · ↻ Verificar novamente · ○ Ainda não verificada",
       "secondary",
     );
-    (aula.modo === "funcoes" ? aula.exercicios ?? [] : aula.missoes ?? []).forEach((e, i) => {
+    (aula.modo === "funcoes"
+      ? (aula.exercicios ?? [])
+      : (aula.missoes ?? [])
+    ).forEach((e, i) => {
       const estado =
         aula.modo === "projeto"
           ? respostas.experimentos?.[e.id] === "observado"
@@ -297,39 +318,137 @@ window.HubConforto = (() => {
     });
     d.showModal();
   }
+  let lerChamada = () => "";
   function sincronizarEntradas() {
     const raiz = $("entradas-parametros");
     raiz.replaceChildren();
+    lerChamada = () => "";
     if (aula?.modo !== "funcoes") return;
     const e = aula.exercicios[exercicioAtual],
       contrato = HubConteudo.contrato(e);
     const chamada = HubEditor.argumentosChamada(
       contrato.exemplos[0]?.chamada ?? "",
     );
-    if (!chamada || chamada.argumentos.length !== contrato.parametros.length)
+    const chave = "entradas-" + e.id;
+    let guardadas = [];
+    try {
+      guardadas = JSON.parse(respostas.experimentos[chave] ?? "[]");
+    } catch {}
+    const normal = contrato.exemplos[0]?.chamada
+      ? "console.log(" +
+        (aula.numero >= 31 ? "await " : "") +
+        contrato.exemplos[0].chamada +
+        ");"
+      : (e.experimento ?? "");
+    const manual = respostas.experimentos["manual-" + e.id];
+    $("meus-experimentos").open =
+      manual === "sim" ||
+      (manual === undefined && $("rascunho").value !== normal);
+    $("meus-experimentos").ontoggle = () => {
+      if (aula?.exercicios?.[exercicioAtual]?.id !== e.id) return;
+      respostas.experimentos["manual-" + e.id] = $("meus-experimentos").open
+        ? "sim"
+        : "nao";
+    };
+    if (!chamada || chamada.argumentos.length !== contrato.parametros.length) {
+      elemento(
+        raiz,
+        "p",
+        e.tipoExecucao === "script" || aula.numero === 0
+          ? "Executar roda o código do editor. As mensagens aparecem no console ao lado."
+          : "Use o teste em JavaScript abaixo para chamar sua função. Executar roda sua solução e depois esse teste.",
+        "orientacao-entrada",
+      );
+      if (e.tipoExecucao !== "script" && aula.numero !== 0)
+        $("meus-experimentos").open = true;
       return;
-    elemento(raiz, "p", "Experimente com outras entradas", "entrada-titulo");
-    const campos = contrato.parametros.map((p, i) => {
-      const l = elemento(raiz, "label", p.nome, "entrada-parametro"),
-        campo = elemento(l, "input");
-      campo.value = chamada.argumentos[i];
-      campo.spellcheck = false;
-      campo.setAttribute("aria-label", "Entrada do parâmetro " + p.nome);
-      return campo;
-    });
+    }
     elemento(
       raiz,
-      "small",
-      'Use valores JavaScript: "texto", 12, null, undefined ou [1, 2].',
+      "p",
+      "Altere os valores. Use Executar.",
+      "orientacao-entrada",
     );
-    botao(raiz, "Executar com estas entradas", async () => {
-      $("rascunho").value =
-        `console.log(${aula.numero >= 31 ? "await " : ""}${chamada.funcao}(${campos.map((c) => c.value.trim() || "undefined").join(", ")}));`;
-      $("modo-experimento").value = "desafio";
-      $("rascunho").dispatchEvent(new Event("input"));
-      focarPratica("execucao");
-      await $("run-livre").onclick();
+    const campos = contrato.parametros.map((p, i) => {
+      const texto = /^(string|texto)$/i.test(p.tipo.trim());
+      const label = elemento(raiz, "label", undefined, "entrada-parametro");
+      elemento(label, "span", p.nome + (texto ? " · texto" : ""));
+      const input = elemento(label, "input");
+      let inicial = chamada.argumentos[i];
+      if (texto) {
+        try {
+          inicial = JSON.parse(inicial);
+        } catch {
+          inicial = inicial.replace(/^['"]|['"]$/g, "");
+        }
+      }
+      input.value = guardadas[i] ?? inicial;
+      input.spellcheck = false;
+      input.setAttribute("aria-label", "Entrada do parâmetro " + p.nome);
+      if (texto || !/^(number|número|boolean|booleano)$/i.test(p.tipo.trim())) {
+        const dica = elemento(
+          label,
+          "small",
+          texto
+            ? "Digite sem aspas."
+            : p.tipo + " · exemplo: " + chamada.argumentos[i],
+        );
+        dica.id = "ajuda-entrada-" + i;
+        input.setAttribute("aria-describedby", dica.id);
+      }
+      input.title = p.descricao;
+      input.oninput = () => {
+        respostas.experimentos[chave] = JSON.stringify(
+          campos.map((c) => c.input.value),
+        );
+        clearTimeout(timer);
+        timer = setTimeout(
+          () => salvar().catch((err) => aviso(err.message, true)),
+          500,
+        );
+      };
+      input.onkeydown = (evento) => {
+        if (evento.key === "Enter") {
+          evento.preventDefault();
+          $("run-livre").click();
+        }
+      };
+      return { input, tipo: texto ? "string" : p.tipo, nome: p.nome };
     });
+    if (!campos.length)
+      elemento(
+        raiz,
+        "p",
+        "Esta função não recebe parâmetros. Executar fará uma chamada sem argumentos.",
+        "orientacao-entrada",
+      );
+    lerChamada = () => {
+      const argumentos = campos.map((c) => {
+        try {
+          c.input.setCustomValidity("");
+          return HubEditor.argumentoEntrada(c.input.value, c.tipo);
+        } catch (err) {
+          c.input.setCustomValidity(err.message);
+          c.input.reportValidity();
+          throw Error(c.nome + ": " + err.message);
+        }
+      });
+      return (
+        "console.log(" +
+        (aula.numero >= 31 ? "await " : "") +
+        chamada.funcao +
+        "(" +
+        argumentos.join(", ") +
+        "));"
+      );
+    };
+  }
+  function codigoDeExecucao() {
+    const teste = chamadasParaExecucao();
+    return editorCodigo.value + "\n;\n" + teste;
+  }
+  function chamadasParaExecucao() {
+    return $("meus-experimentos").open ? $("rascunho").value : lerChamada();
   }
   function entradasDoTeste(raiz, teste) {
     if (aula.modo !== "funcoes" || teste.tecnica) {
@@ -351,7 +470,6 @@ window.HubConforto = (() => {
       $("rascunho").value = chamadas
         .map((c) => `console.log(${aula.numero >= 31 ? "await " : ""}${c});`)
         .join("\n");
-      $("modo-experimento").value = "desafio";
       $("rascunho").dispatchEvent(new Event("input"));
       $("meus-experimentos").open = true;
     };
@@ -445,9 +563,9 @@ window.HubConforto = (() => {
   }
   async function copiarDuvida() {
     await salvar();
-    const atividade = (aula.exercicios ?? aula.missoes)[
-      aula.modo === "funcoes" ? exercicioAtual : missaoAtual
-    ];
+    const atividade = (
+      aula.modo === "funcoes" ? aula.exercicios : aula.missoes
+    )[aula.modo === "funcoes" ? exercicioAtual : missaoAtual];
     const falhas = resultados.filter(
       (r) => !r.passou && (!r.exercicioId || r.exercicioId === atividade.id),
     );
@@ -613,6 +731,8 @@ window.HubConforto = (() => {
     atualizarNavegacao,
     aoAbrirEditor,
     sincronizarEntradas,
+    codigoDeExecucao,
+    chamadasParaExecucao,
     entradasDoTeste,
     mostrarConquista,
     dialogo,

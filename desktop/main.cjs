@@ -157,7 +157,7 @@ async function salvarAntesDeSair() {
 async function iniciar() {
   const base = app.isPackaged
     ? process.resourcesPath
-    : path.join(__dirname, "..", ".build", "payload");
+    : process.env.HUB_DEV_PAYLOAD ?? path.join(__dirname, "..", ".build", "payload");
   const origem = path.join(base, "backend");
   const config = JSON.parse(
     (await fs.readFile(path.join(origem, "config.json"), "utf8")).replace(

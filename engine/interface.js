@@ -74,6 +74,7 @@ painelDebug = HubDebug({
   api,
   salvar,
   dados: comDados,
+  chamadas: () => window.HubConforto?.chamadasParaExecucao() ?? $("rascunho").value,
   contexto: () =>
     aula
       ? {
@@ -109,7 +110,6 @@ painelDebug = HubDebug({
       "run-livre",
       "abrir-js",
       "rascunho",
-      "modo-experimento",
       "retomar",
     ])
       $(id).disabled = valor;
@@ -126,7 +126,9 @@ painelDebug = HubDebug({
 function elemento(parent, tag, texto, classe) {
   const item = document.createElement(tag);
   if (texto !== undefined) {
-    item.textContent = texto;
+    if ((tag === "p" || tag === "li") && window.HubEditor?.formatarAula) {
+      item.innerHTML = HubEditor.formatarAula(texto);
+    } else item.textContent = texto;
   }
   if (classe) {
     item.className = classe;
@@ -662,6 +664,7 @@ function renderizarPratica() {
   }
   const projeto = aula.modo === "projeto";
   const http = projeto && aula.projeto.tipo === "http";
+  document.querySelector('#workspace-tabs [data-foco="execucao"]').textContent = projeto ? (http ? "Servidor e requisições" : "Terminal") : "Entradas e console";
   $("arquivos").hidden = !projeto;
   $("arquivo").replaceChildren();
   if (projeto) {
@@ -816,6 +819,7 @@ async function abrirAula(id, opcoes = {}) {
 
 function bloquear(valor) {
   ocupado = valor;
+  document.querySelectorAll("#entradas-parametros input").forEach(input => input.disabled = valor || painelDebug?.ativo());
   for (const id of [
     "testar",
     "testar-tudo",
@@ -1310,27 +1314,22 @@ $("limpar-console").onclick = () => {
   $("console-livre").textContent = "Console limpo.";
 };
 $("run-livre").onclick = tratar(async () => {
+  if (ocupado || painelDebug.ativo()) { aviso("Encerre a execução ou o debugger antes de executar novamente."); return; }
+  const codigo = window.HubConforto.codigoDeExecucao();
   const botao = $("run-livre");
   botao.disabled = true;
+  bloquear(true);
+  focarPratica("execucao");
   $("console-livre").textContent = "Executando seu programa…";
   try {
     sincronizarEditor();
     await salvar();
-    const codigo =
-      ($("modo-experimento").value === "desafio"
-        ? editorCodigo.value + "\n;\n"
-        : "") + $("rascunho").value;
     const retorno = await api("/api/executar", { aulaId: aula.id, codigo });
     $("console-livre").textContent = [
       ...retorno.saida,
-      retorno.erro ??
-        (retorno.saida.length
-          ? "Concluído em " + retorno.duracao + " ms."
-          : "Concluído sem mensagens. Use console.log para observar valores."),
+      retorno.erro ?? (retorno.saida.length ? "Concluído em " + retorno.duracao + " ms." : "Concluído sem mensagens. Use console.log para observar valores."),
     ].join("\n");
-  } finally {
-    botao.disabled = false;
-  }
+  } finally { bloquear(false); botao.disabled = false; }
 });
 
 if (window.laboratorioDesktop) {

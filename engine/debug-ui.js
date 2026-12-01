@@ -291,6 +291,7 @@ window.HubDebug = function criarPainelDebug(opcoes) {
     $("debug-error").hidden = true;
     desenhar();
     try {
+      if (contextoAtual()?.funcoes && opcoes.chamadas) $("debug-calls").value = opcoes.chamadas();
       await opcoes.salvar();
       const c = contextoAtual();
       const novo = await opcoes.api(
@@ -363,6 +364,7 @@ window.HubDebug = function criarPainelDebug(opcoes) {
     .querySelectorAll("[data-debug]")
     .forEach((b) => (b.onclick = () => agir(() => controlar(b.dataset.debug))));
   $("debug-calls").oninput = () => {
+    $("meus-experimentos").open = true;
     $("rascunho").value = $("debug-calls").value;
     $("rascunho").dispatchEvent(new Event("input"));
   };

@@ -21,6 +21,37 @@
     system-ui,
     sans-serif;
 }
+.codigo-aula-inline {
+  font-family: "Fira Code", Consolas, monospace;
+  font-size: .9em;
+  font-variant-ligatures: var(--ligaturas-codigo, contextual);
+  background: #22212c;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: .12em .35em;
+  overflow-wrap: anywhere;
+  white-space: break-spaces;
+}
+.referencia-botao {
+  display: inline;
+  color: var(--plum);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-size: .9em;
+  font-weight: 650;
+  padding: .12em .45em;
+  white-space: normal;
+}
+.referencia-botao-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 * {
   box-sizing: border-box;
 }
@@ -1014,10 +1045,6 @@ body.debugando .cm-activeLineGutter {
 }
 #debug-calls {
   min-height: 85px;
-}
-body[data-foco="execucao"] .editor-debug-layout,
-body[data-foco="testes"] .editor-debug-layout {
-  display: none;
 }
 @media (min-width: 1001px) and (max-width: 1399px) {
   body:has(.debug-panel.aberto)[data-aba="praticar"] .bancada {
@@ -2225,33 +2252,10 @@ body[data-rota="aula"][data-aba="praticar"] #mapa-recursos {
 #workspace-tabs {
   margin: 0 0 16px;
 }
-body[data-foco="codigo"] #observatorio,
-body[data-foco="codigo"] #terminal,
-body[data-foco="codigo"] #verificacoes {
-  display: none;
-}
-body[data-foco="execucao"] .editor-shell,
-body[data-foco="execucao"] #arquivos,
-body[data-foco="execucao"] #verificacoes {
-  display: none;
-}
-body[data-foco="testes"] .editor-shell,
-body[data-foco="testes"] #arquivos,
+body[data-foco="execucao"] #verificacoes,
+body[data-foco="testes"] #exploracao,
 body[data-foco="testes"] #observatorio,
-body[data-foco="testes"] #terminal,
-body[data-foco="testes"] #exploracao {
-  display: none;
-}
-body[data-foco="execucao"] #observatorio,
-body[data-foco="execucao"] #terminal,
-body[data-foco="testes"] #verificacoes {
-  max-height: 67dvh;
-  overflow: auto;
-  margin-top: 0;
-}
-body[data-foco="codigo"] #exploracao #meus-experimentos {
-  display: none;
-}
+body[data-foco="testes"] #terminal { display: none; }
 body.resource-drawer-open #ambiente > .card {
   padding: 16px;
   margin-bottom: 14px;

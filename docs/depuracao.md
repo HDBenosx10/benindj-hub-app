@@ -2,7 +2,7 @@
 
 Em **Praticar → Editor**, abra **Debug**, na lateral direita. O painel pode ser recolhido sem encerrar a sessão. O debugger executa seu JavaScript no Node incluído no aplicativo; funciona offline e não requer instalar extensões.
 
-1. Escreva seu programa e salve suas entradas em **Chamadas para investigar**. Se o código apenas declara uma função, chame essa função aqui. Esse campo compartilha o rascunho de **Meus experimentos**.
+1. Escreva seu programa e salve suas entradas em **Chamadas para investigar**. Se o código apenas declara uma função, chame essa função aqui. Esse campo compartilha o código de **Escrever um teste em JavaScript**, na área de entradas.
 2. Clique na margem à esquerda dos números para marcar um breakpoint. Também é possível informar a linha no painel. Clique no ponto ou no × da lista para remover.
 3. Adicione variáveis ou expressões em **Observar expressões**, como `total`, `produto.preco` ou `itens.length`.
 4. Clique em **Depurar**. A execução pausa antes da primeira instrução executável. A linha amarela é a próxima instrução, ainda não executada. Declarações sem execução, comentários e linhas vazias podem ser pulados.
