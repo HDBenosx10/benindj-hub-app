@@ -7,6 +7,18 @@ on:
         default: '0.17.0'
         required: true
         type: string
+      arquitetura:
+        description: Arquitetura a publicar (permite retomar apenas um pacote)
+        default: todas
+        required: true
+        type: choice
+        options: [todas, arm64, x64]
+      runner_arm:
+        description: Imagem padrão Apple Silicon (alternativa em caso de fila)
+        default: macos-15
+        required: true
+        type: choice
+        options: [macos-15, macos-26]
 permissions:
   contents: read
 concurrency:
@@ -22,12 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+        arch: ${{ fromJSON(inputs.arquitetura == 'arm64' && '["arm64"]' || inputs.arquitetura == 'x64' && '["x64"]' || '["arm64","x64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && (inputs.runner_arm || 'macos-15') || 'macos-15-intel' }}
     timeout-minutes: 30
     defaults:
       run:
@@ -74,6 +82,13 @@ jobs:
         with:
           persist-credentials: false
           ref: v${{ inputs.versao }}
+      - name: Conferir os pacotes das duas arquiteturas na release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node -e 'const {execFileSync}=require("node:child_process");
+          const r=JSON.parse(execFileSync("gh",["release","view","v"+process.env.HUB_RELEASE_VERSION,"--repo",process.env.GITHUB_REPOSITORY,"--json","assets"],{encoding:"utf8"}));
+          for(const arch of ["arm64","x64"]) for(const ext of ["dmg","zip","json","sig"]){const nome="BeninDJ-Hub-Aluno-"+process.env.HUB_RELEASE_VERSION+"-macOS-"+arch+"."+ext;if(!r.assets.some(a=>a.name===nome&&a.size>0))throw Error("Pacote ausente "+nome);}'
       - name: Publicar instruções após conferir as duas arquiteturas
         env:
           GH_TOKEN: ${{ github.token }}
